@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 
 const ENTRY =
@@ -12,7 +12,8 @@ function resolveOutputPath(): string {
   const arg = process.argv[2];
   if (arg) {
     const p = resolve(arg);
-    return p.endsWith(".txt") ? p : join(p, "entry.txt");
+    if (existsSync(p) && statSync(p).isDirectory()) return join(p, "entry.txt");
+    return p;
   }
   return "/output/entry.txt";
 }
